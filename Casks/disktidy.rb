@@ -1,8 +1,8 @@
 cask "disktidy" do
-  version "0.2.0"
-  sha256 "3b4969121257e86a5c28bc83784f3a326982a14ebe18ad7f621725a05676a9c9"
+  version "0.2.2"
+  sha256 "8292497748aeb855f6c8f04eff5e344555245b31aae20a045aaf60c7857e91ad"
 
-  url "https://github.com/pavitra14/DiskTidy/archive/refs/tags/v#{version}.tar.gz",
+  url "https://github.com/pavitra14/DiskTidy/releases/download/v#{version}/DiskTidy-#{version}.zip",
       verified: "github.com/pavitra14/DiskTidy/"
   name "DiskTidy"
   desc "Menu bar app that shows where your disk space went and what is safe to clear"
@@ -10,17 +10,18 @@ cask "disktidy" do
 
   depends_on macos: ">= :sequoia"
 
-  # There is no signed download yet, so the app is built from source on this Mac.
-  # Needs Apple's command line tools (xcode-select --install).
-  preflight do
-    system_command "/bin/bash",
-                   args:  ["build.sh"],
-                   chdir: "#{staged_path}/DiskTidy-#{version}",
-                   env:   { "VERSION" => version.to_s }
-  end
-
-  app "DiskTidy-#{version}/DiskTidy.app"
+  app "DiskTidy.app"
   binary "#{appdir}/DiskTidy.app/Contents/MacOS/disktidy-cli"
+
+  # DiskTidy is not signed with an Apple Developer ID or notarized yet, so macOS would block
+  # it on first launch. This clears the download quarantine flag from DiskTidy.app only.
+  # The zip's sha256 above is checked by Homebrew before anything is installed, and the
+  # build can be verified with: gh attestation verify DiskTidy-#{version}.zip --repo pavitra14/DiskTidy
+  # Remove this step once the app is notarized.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-dr", "com.apple.quarantine", "#{appdir}/DiskTidy.app"]
+  end
 
   zap trash: [
     "~/Library/Application Support/DiskTidy",

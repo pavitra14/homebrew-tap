@@ -1,11 +1,10 @@
 name: Bump DiskTidy
 
-# Keeps Casks/disktidy.rb on the latest DiskTidy release. Runs every few hours and on demand.
+# Brings Casks/disktidy.rb up to the latest DiskTidy release. Manual only: run it from the
+# Actions tab (or `gh workflow run bump.yml`) after publishing a release.
 # Needs no secrets: it only writes to this repo, with the workflow's own token.
 
 on:
-  schedule:
-    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:

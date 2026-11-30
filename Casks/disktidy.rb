@@ -1,5 +1,5 @@
 cask "disktidy" do
-  version "0.0.0"
+  version "0.2.2"
   sha256 "8292497748aeb855f6c8f04eff5e344555245b31aae20a045aaf60c7857e91ad"
 
   url "https://github.com/pavitra14/DiskTidy/releases/download/v#{version}/DiskTidy-#{version}.zip",

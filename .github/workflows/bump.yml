@@ -1,0 +1,56 @@
+name: Bump DiskTidy
+
+# Keeps Casks/disktidy.rb on the latest DiskTidy release. Runs every few hours and on demand.
+# Needs no secrets: it only writes to this repo, with the workflow's own token.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE: pavitra14/DiskTidy
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the latest release
+        id: latest
+        run: |
+          tag=$(gh release view --repo "$SOURCE" --json tagName --jq .tagName)
+          version="${tag#v}"
+          current=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/disktidy.rb)
+          echo "latest=$version current=$current"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = "$current" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Download and verify the zip
+        if: steps.latest.outputs.changed == 'true'
+        id: zip
+        run: |
+          version='${{ steps.latest.outputs.version }}'
+          gh release download '${{ steps.latest.outputs.tag }}' --repo "$SOURCE" -p "DiskTidy-$version.zip*"
+          published=$(awk '{print $1}' "DiskTidy-$version.zip.sha256")
+          actual=$(shasum -a 256 "DiskTidy-$version.zip" | awk '{print $1}')
+          [ "$published" = "$actual" ] || { echo "checksum mismatch"; exit 1; }
+          gh attestation verify "DiskTidy-$version.zip" --repo "$SOURCE"
+          echo "sha=$actual" >> "$GITHUB_OUTPUT"
+
+      - name: Update the cask
+        if: steps.latest.outputs.changed == 'true'
+        run: |
+          sed -i '' -E \
+            -e 's/^  version ".*"$/  version "${{ steps.latest.outputs.version }}"/' \
+            -e 's/^  sha256 ".*"$/  sha256 "${{ steps.zip.outputs.sha }}"/' \
+            Casks/disktidy.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "disktidy ${{ steps.latest.outputs.version }}"
+          git push

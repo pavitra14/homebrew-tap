@@ -17,6 +17,7 @@ cask "disktidy" do
   # it on first launch. This clears the download quarantine flag from DiskTidy.app only.
   # The zip's sha256 above is checked by Homebrew before anything is installed, and the
   # build can be verified with: gh attestation verify DiskTidy-#{version}.zip --repo pavitra14/DiskTidy
+  # (0.3.0 was built locally and has no attestation; releases built by GitHub Actions do.)
   # Remove this step once the app is notarized.
   postflight do
     system_command "/usr/bin/xattr",

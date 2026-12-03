@@ -1,6 +1,6 @@
 cask "disktidy" do
-  version "0.2.2"
-  sha256 "8292497748aeb855f6c8f04eff5e344555245b31aae20a045aaf60c7857e91ad"
+  version "0.3.0"
+  sha256 "a8f029bb5b8daed94fc059276bf29cb49f0dbd1cdc13baed12faacbd9ae90792"
 
   url "https://github.com/pavitra14/DiskTidy/releases/download/v#{version}/DiskTidy-#{version}.zip",
       verified: "github.com/pavitra14/DiskTidy/"
